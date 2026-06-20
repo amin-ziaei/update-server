@@ -1,0 +1,54 @@
+---
+# tasks file for system_update
+# Update all packages on Debian-based servers without rebooting the server.
+
+- name: Show detected operating system
+  ansible.builtin.debug:
+    msg: "Detected OS: {{ ansible_distribution }} {{ ansible_distribution_version }} (family: {{ ansible_os_family }})"
+
+- name: Fail on non-Debian based systems
+  ansible.builtin.fail:
+    msg: "This role only supports Debian-based distributions. Detected: {{ ansible_os_family }}"
+  when: ansible_os_family != "Debian"
+
+# -----------------------------------------------------------------------------
+# Debian / Ubuntu based distributions
+# -----------------------------------------------------------------------------
+- name: Update Debian-based packages
+  when: ansible_os_family == "Debian"
+  block:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: "{{ apt_cache_valid_time }}"
+
+    - name: Upgrade all packages (without restarting services)
+      ansible.builtin.apt:
+        upgrade: "{{ apt_upgrade_type }}"
+        autoremove: "{{ system_update_autoremove }}"
+        autoclean: "{{ system_update_autoclean }}"
+      register: apt_update_result
+
+    - name: Show apt upgrade result
+      ansible.builtin.debug:
+        var: apt_update_result.stdout_lines
+      when: apt_update_result.stdout_lines is defined
+
+# -----------------------------------------------------------------------------
+# Reboot detection — warn only, never reboot
+# -----------------------------------------------------------------------------
+- name: Check whether a reboot is required
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: debian_reboot_required
+  when: check_reboot_required | bool
+
+- name: Warn if the server requires a reboot
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: Server '{{ inventory_hostname }}' requires a reboot to fully
+      apply the updates. As requested, this playbook does NOT reboot. Please
+      reboot manually during a suitable maintenance window.
+  when:
+    - check_reboot_required | bool
+    - debian_reboot_required.stat.exists | default(false)

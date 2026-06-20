@@ -1,0 +1,3 @@
+---
+# vars file for system_update
+# Internal constant variables for the role (override via defaults/main.yml)

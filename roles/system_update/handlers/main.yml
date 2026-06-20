@@ -1,0 +1,4 @@
+---
+# handlers file for system_update
+# This role intentionally never reboots.
+# If a reboot is required, the tasks only print a warning.

@@ -1,0 +1,20 @@
+---
+# defaults file for system_update
+
+# apt cache validity in seconds (1 hour) — avoids refreshing the cache too often
+apt_cache_valid_time: 3600
+
+# Upgrade type for Debian/Ubuntu:
+#   safe  -> safe upgrade only (does not remove/install new packages)
+#   dist  -> full upgrade including dependency handling
+#   full  -> equivalent to dist-upgrade in recent apt
+apt_upgrade_type: "safe"
+
+# Automatically remove unused dependency packages after the upgrade
+system_update_autoremove: true
+
+# Clean the local cache of downloaded package files
+system_update_autoclean: true
+
+# Check whether the server requires a reboot after updating (warning only)
+check_reboot_required: true

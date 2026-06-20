@@ -1,0 +1,20 @@
+---
+galaxy_info:
+  role_name: system_update
+  author: ziaei
+  description: Update all packages on Debian-based servers without rebooting
+  license: MIT
+  min_ansible_version: "2.12"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - all
+    - name: Debian
+      versions:
+        - all
+  galaxy_tags:
+    - update
+    - patching
+    - system
+
+dependencies: []

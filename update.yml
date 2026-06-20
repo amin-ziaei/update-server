@@ -1,0 +1,11 @@
+---
+- name: Update all packages on Debian-based servers (without reboot)
+  hosts: all
+  become: true
+  gather_facts: true
+
+  # To update servers in batches (one-by-one or N-at-a-time), enable serial
+  # serial: 2
+
+  roles:
+    - system_update
